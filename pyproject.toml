@@ -1,0 +1,39 @@
+[project]
+name = "operations-extractor"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "flask>=3.1",
+    "openpyxl>=3.1",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.11",
+    "pyright>=1.1",
+    "bandit>=1.8",
+    "coverage>=7.6",
+    "pip-audit>=2.7",
+    "detect-secrets>=1.5",
+]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "C901", "W", "I", "B"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 4
+
+[tool.pyright]
+pythonVersion = "3.13"
+typeCheckingMode = "basic"
+exclude = ["tests", ".venv"]
+
+[tool.coverage.run]
+source = ["."]
+omit = ["tests/*", ".venv/*"]
+
+[tool.coverage.report]
+fail_under = 100

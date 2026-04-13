@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.coverage
+.coverage.*
+htmlcov/
+.ruff_cache/
+output.xlsx
+*.egg-info/
+dist/
+build/
+node_modules/
+.jscpd-report/
+uv.lock
