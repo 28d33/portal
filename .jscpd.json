@@ -1,5 +1,11 @@
 {
     "threshold": 10,
     "reporters": ["console"],
-    "ignore": ["**/*.xlsx", "**/*.html"]
+    "ignore": [
+        "**/.venv/**",
+        "**/node_modules/**",
+        "**/.ruff_cache/**",
+        "**/htmlcov/**",
+        "**/*.xlsx"
+    ]
 }
