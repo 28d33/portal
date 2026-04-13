@@ -1,58 +1,41 @@
-"""Flask web application for XLSX operations extraction."""
+"""Streamlit web application for XLSX operations extraction."""
 
-import io
 import tempfile
 from pathlib import Path
 
-from flask import Flask, Response, render_template, request, send_file
-from werkzeug.datastructures import FileStorage
+import streamlit as st
 
 from xlsx_processor import process_workbook, write_output
 
-_MIME_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-_MAX_UPLOAD = 16 * 1024 * 1024
+st.set_page_config(
+    page_title="Operations Extractor",
+    page_icon="📊",
+)
 
+st.title("📊 Operations Extractor")
+st.write("Upload your XLSX file to extract and summarize operations by date")
 
-def _validate_file(file: FileStorage | None) -> str | None:
-    """Return an error message if the upload is invalid, else None."""
-    if not file or not file.filename:
-        return "No file selected"
-    if not file.filename.lower().endswith(".xlsx"):
-        return "Only .xlsx files are accepted"
-    return None
+uploaded_file = st.file_uploader("Choose an XLSX file", type="xlsx")
 
-
-def _process_upload(file: FileStorage) -> bytes:
-    """Process the uploaded XLSX and return output bytes."""
+if uploaded_file is not None:
     with tempfile.TemporaryDirectory() as tmpdir:
         input_path = Path(tmpdir) / "input.xlsx"
         output_path = Path(tmpdir) / "output.xlsx"
-        file.save(input_path)
-        results = process_workbook(input_path)
-        write_output(results, output_path)
-        return output_path.read_bytes()
 
+        # Write uploaded file to temp disk so processor can load it
+        input_path.write_bytes(uploaded_file.getvalue())
 
-def create_app() -> Flask:
-    """Create and configure the Flask application."""
-    app = Flask(__name__)
-    app.config["MAX_CONTENT_LENGTH"] = _MAX_UPLOAD
+        try:
+            results = process_workbook(input_path)
+            write_output(results, output_path)
 
-    @app.route("/", methods=["GET"])
-    def index() -> str:
-        return render_template("index.html")
+            st.success(f"Successfully processed {len(results)} days of operations!")
 
-    @app.route("/upload", methods=["POST"])
-    def upload() -> str | Response:
-        file = request.files.get("file")
-        error = _validate_file(file)
-        if error:
-            return render_template("index.html", error=error)
-        return send_file(
-            io.BytesIO(_process_upload(file)),  # type: ignore[arg-type]
-            as_attachment=True,
-            download_name="operations_summary.xlsx",
-            mimetype=_MIME_XLSX,
-        )
-
-    return app
+            st.download_button(
+                label="Download Summary Report",
+                data=output_path.read_bytes(),
+                file_name="operations_summary.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            )
+        except Exception as e:
+            st.error(f"Error processing file: {e}")

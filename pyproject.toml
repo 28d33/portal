@@ -3,8 +3,8 @@ name = "operations-extractor"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
-    "flask>=3.1",
     "openpyxl>=3.1",
+    "streamlit>=1.56.0",
 ]
 
 [dependency-groups]
