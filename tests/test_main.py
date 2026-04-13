@@ -4,9 +4,8 @@ import unittest
 from io import StringIO
 from unittest.mock import patch
 
-from xlsx_processor import DayOperations
-
 from main import main
+from xlsx_processor import DayOperations
 
 
 class TestMain(unittest.TestCase):
