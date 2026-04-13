@@ -1,7 +1,7 @@
 [project]
 name = "operations-extractor"
 version = "0.1.0"
-requires-python = ">=3.13"
+requires-python = ">=3.11"
 dependencies = [
     "openpyxl>=3.1",
     "streamlit>=1.56.0",
@@ -27,7 +27,7 @@ select = ["E", "F", "C901", "W", "I", "B"]
 max-complexity = 4
 
 [tool.pyright]
-pythonVersion = "3.13"
+pythonVersion = "3.11"
 typeCheckingMode = "basic"
 exclude = ["tests", ".venv"]
 
